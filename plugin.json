@@ -1,0 +1,29 @@
+{
+  "name": "Jitterz",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Jttz",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "JITTERZ",
+  "knobs": [
+    { "parameter": 10, "label": "Length" },
+    { "parameter": 4, "label": "Rate" },
+    { "parameter": 2, "label": "Feedbk" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 3, "label": "ModDep" },
+    { "parameter": 5, "label": "Effect" },
+    { "parameter": 21, "label": "Chip" }
+  ],
+  "file32": "VST/jitterz-arm32.so",
+  "file64": "VST/jitterz-arm64.so",
+  "description": "Always-recording stutter and loop grabber",
+  "author": "GreasyCratez",
+  "url": "https://greasy.wtf",
+  "license": "MIT"
+}
