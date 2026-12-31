@@ -28,7 +28,7 @@ class Jitterz : public mpc::Plugin
         mpc::PluginInfo i;
         i.name = "Jitterz"; i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('J', 't', 't', 'z');
-        i.version = 1010; i.isInstrument = false;
+        i.version = 1020; i.isInstrument = false;
         i.numInputs = i.numOutputs = 2; i.tailSamples = 44100 * 10;
         return i;
     }
@@ -53,7 +53,7 @@ public:
         addParam(mpc::choiceParam("source", "Source", {"LFO", "Both", "Env"}, 0));
         addParam(mpc::intParam("length", "Length", 0, 100, 100, ""));
         addParam(mpc::boolParam("latch", "Latch", true));                            // turns the momentary switch round
-        addParam(mpc::boolParam("hold", "Hold", false));                             // momentary
+        addParam(mpc::floatParam("hold", "Hold", 0, 1, 0, ""));                      // momentary: down is anything above 0 (the touch key is a strip). Shows a number: "On"/"Off" would make it a two-step switch, deaf on its left half
         addParam(mpc::boolParam("on", "Engage", true));
         addParam(mpc::choiceParam("sync", "Sync", {"Free", "MPC"}, 1));
         addParam(mpc::choiceParam("quant", "Quantize", {"Off", "1/16", "1/8", "1/4"}, 0));
@@ -129,7 +129,7 @@ public:
         s.level = std::fabs(get(pLevel)) < .05f ? 1.f : std::pow(10.f, get(pLevel) * .05f);
         s.dry = pc(pDry); s.feedback = pc(pFeedback); s.depth = pc(pDepth); s.rate = pc(pRate); s.length = pc(pLength);
         s.effect = getInt(pEffect); s.size = getInt(pSize); s.autoMode = getInt(pAuto); s.modMode = getInt(pMode); s.source = getInt(pSource);
-        s.latch = get(pLatch) > .5f; s.hold = get(pHold) > .5f; s.engage = get(pOn) > .5f; s.sync = getInt(pSync) == 1;
+        s.latch = get(pLatch) > .5f; s.hold = get(pHold) > 0; s.engage = get(pOn) > .5f; s.sync = getInt(pSync) == 1;
         s.quantize = getInt(pQuant); s.ratchet = getInt(pRatchet); s.slide = pc(pSlide); s.reverse = get(pReverse) > .5f;
         s.fade = pc(pFade); s.tone = pc(pTone); s.chip = pc(pChip); s.width = pc(pWidth); s.mix = get(pMix) > 99.5f ? 1.f : pc(pMix);
         if (get(bBend) > .5f)

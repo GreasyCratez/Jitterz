@@ -147,6 +147,17 @@ int main()
       Rig e; e.set(pOn, 0); e.set(pHold, 0); e.run(x); check(e.l == x, "Engage off: bit for bit, even with Latch on");
       Rig z; z.run(Buf(sec * 4, 0.f)); check(peak(z.l, 0, z.l.size()) < 2e-4f, "silence in, only the chip's faint hiss out (Init)"); }
 
+    std::printf("the hold key is a touch strip\n");
+    for (float v : {.004f, .3f, 1.f})
+    {
+        Rig q; q.plain(); q.set(pSync, 0); q.set(pLength, dialFor(100, 1));
+        Buf x = noiseBuf(sec); q.run(x);
+        q.g.setNormalised(pHold, v); q.run(x.data(), sec / 4); const bool down = q.g.core().looping();
+        q.g.setNormalised(pHold, 0); q.run(x.data(), sec / 4); const bool up = !q.g.core().looping();
+        std::printf("  touched at %.3f: %s, let go: %s\n", double(v), down ? "loops" : "NOTHING", up ? "stops" : "KEEPS GOING");
+        check(down && up, "holding anywhere on the key loops, letting go stops");
+    }
+
     std::printf("grab\n");
     {
         Rig q; q.plain(); q.set(pSync, 0); q.set(pLength, dialFor(100, 1));

@@ -307,7 +307,7 @@ class Page:
         for w in self.ordered():
             remap = [("Data", H(w["param"]))]
             if w["param"] == "Hold" and w["kind"] in ("stomp", "button"):          # on while the finger is there
-                out.append(hold_open(w, [("Data", "ResetOnGestureEnd/" + H("Hold"))]))
+                out.extend(hold_strip(w, H("Hold")))
                 continue
             if w["kind"] == "legend":
                 out.append(entry("%s %d" % (w["param"], w["idx"]), "Button", button_data(w["img"] + "_on.png", w["img"] + "_off.png", w["idx"], w["n"]),
@@ -317,7 +317,7 @@ class Page:
         # the lamp is lit by Latch, and by Hold while Latch is off
         for w in self.hold_lamp():
             img = obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", "led_hold.png"))
-            out.append(entry("hold lamp", "Image", img, R % tuple(w["box"]), "No", "Show", "Always", invalidating=["IndexedEnabling/1/2/%s" % H("Hold")]))
+            out.append(entry("hold lamp", "Image", img, R % tuple(w["box"]), "No", "Show", "Always", invalidating=["NonZero/" + H("Hold")]))
         for name, i, zone in self.nexts:
             out.append(entry("%s next %d" % (name, i), "Button", button_data("clear.png", "clear.png", (i + 1) % 3, 3), R % tuple(zone),
                              "No", "Hide", "Always", remap=[("Data", H(name))], invalidating=["IndexedEnabling/%d/3/%s" % (i, H(name))]))
@@ -343,11 +343,21 @@ class Page:
         return im
 
 
-def hold_open(w, remap, momentary=False):
-    """A press-and-hold key. "Hold" keeps the touch open until the finger lifts, so ResetOnGestureEnd lets go then; with "Instant" on and off come at once."""
-    on, off = ("clear.png", "clear.png") if w["kind"] == "stomp" else (w["off"] if momentary else w["on"], w["off"])
-    data = obj(("version", 2), ("onImage", on), ("offImage", off), ("buttonId", 1), ("numButtonsInGroup", 1), ("handleName", "Data"), ("gestureBehaviour", "Hold"))
-    return entry(skin.ident(w), "Button", data, R % tuple(w["box"]), "No", "Hide", "Always", remap=remap)
+def hold_strip(w, handle):
+    """A press-and-hold key. A Button with ResetOnGestureEnd does nothing on a real MPC (0.1.0 "Instant", 0.1.1 "Hold": both
+    reported from a Live III). A slider with it springs back there (Bladez's ribbon, played by the owner), so the key is a clear
+    slider over its pictures. Where the finger lands is the value: the plugin takes anything above 0 as down. The slider starts
+    EDGE px left of the key, so its zero end is never under the finger."""
+    EDGE = 4 if skin.ident(w).startswith("more") else 16                         # MORE: inside its Q-Link frame
+    x, y, bw, bh = w["box"]
+    pics = []
+    if w["kind"] != "stomp":
+        img = lambda n: obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", n))  # noqa: E731
+        pics = [entry(skin.ident(w) + " up", "Image", img(w["off"]), R % (x, y, bw, bh), "No", "Show", "Always"),
+                entry(skin.ident(w) + " down", "Image", img(w["on"]), R % (x, y, bw, bh), "No", "Show", "Always", invalidating=["NonZero/" + handle])]
+    data = obj(("version", 4), ("sliderType", "TrackAndThumb"), ("direction", "Horizontal"), ("thumbImage", "clear.png"), ("thumbTrackVisible", False),
+               ("revealedImage", ""), ("revealType", "Normal"), ("handleName", "Data"))
+    return pics + [entry(skin.ident(w), "Slider", data, R % (x - EDGE, y, bw + EDGE, bh), "No", "Show", "Always", remap=[("Data", "ResetOnGestureEnd/" + handle)])]
 
 
 def no_repeats(definitions, names):
