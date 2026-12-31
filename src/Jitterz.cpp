@@ -28,7 +28,7 @@ class Jitterz : public mpc::Plugin
         mpc::PluginInfo i;
         i.name = "Jitterz"; i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('J', 't', 't', 'z');
-        i.version = 1000; i.isInstrument = false;
+        i.version = 1010; i.isInstrument = false;
         i.numInputs = i.numOutputs = 2; i.tailSamples = 44100 * 10;
         return i;
     }

@@ -307,7 +307,8 @@ class Page:
         for w in self.ordered():
             remap = [("Data", H(w["param"]))]
             if w["param"] == "Hold" and w["kind"] in ("stomp", "button"):          # on while the finger is there
-                remap = [("Data", "ResetOnGestureEnd/" + H("Hold"))]
+                out.append(hold_open(w, [("Data", "ResetOnGestureEnd/" + H("Hold"))]))
+                continue
             if w["kind"] == "legend":
                 out.append(entry("%s %d" % (w["param"], w["idx"]), "Button", button_data(w["img"] + "_on.png", w["img"] + "_off.png", w["idx"], w["n"]),
                                  R % (w["x"], w["y"], w["w"], w["h"]), "No", "Hide", "Always", remap=remap))
@@ -340,6 +341,13 @@ class Page:
             x, y, w_, h = map(int, q.split())
             ImageDraw.Draw(im).rounded_rectangle([x, y, x + w_, y + h], radius=10, outline=(255, 162, 26, 255), width=3)
         return im
+
+
+def hold_open(w, remap, momentary=False):
+    """A press-and-hold key. "Hold" keeps the touch open until the finger lifts, so ResetOnGestureEnd lets go then; with "Instant" on and off come at once."""
+    on, off = ("clear.png", "clear.png") if w["kind"] == "stomp" else (w["off"] if momentary else w["on"], w["off"])
+    data = obj(("version", 2), ("onImage", on), ("offImage", off), ("buttonId", 1), ("numButtonsInGroup", 1), ("handleName", "Data"), ("gestureBehaviour", "Hold"))
+    return entry(skin.ident(w), "Button", data, R % tuple(w["box"]), "No", "Hide", "Always", remap=remap)
 
 
 def no_repeats(definitions, names):
